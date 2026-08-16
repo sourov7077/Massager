@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>✨ সোশ্যাল - কানেক্ট ও শেয়ার</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ডার্ক মোড টগল -->
+<button class="dark-mode-toggle" id="darkModeToggle">
+  <i class="fas fa-moon"></i>
+</button>
+
+<!-- স্প্ল্যাশ স্ক্রিন -->
+<div id="splashScreen" class="splash-screen">
+  <div class="splash-content">
+    <div class="splash-logo">
+      <i class="fab fa-facebook-messenger"></i>
+    </div>
+    <h1>সোশ্যাল</h1>
+    <p>সংযোগ করুন, শেয়ার করুন, উপভোগ করুন</p>
+    <div class="splash-loader"></div>
+  </div>
+</div>
+
+<!-- লগইন/রেজিস্ট্রেশন স্ক্রিন -->
+<div id="authScreen" class="auth-screen" style="display: none;">
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i class="fab fa-facebook-messenger"></i>
+      </div>
+      <h1>সোশ্যাল</h1>
+      <p>নিরাপদ ও রিয়েল-টাইম সংযোগ</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">লগইন</button>
+      <button class="auth-tab" data-auth-tab="register">রেজিস্ট্রেশন</button>
+    </div>
+    <div class="auth-body">
+      <div id="authError" class="auth-error"></div>
+      <div id="loginForm" class="auth-form active">
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="loginEmail" placeholder="ইমেইল অ্যাড্রেস">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড">
+        </div>
+        <button id="loginBtn" class="auth-btn">লগইন করুন</button>
+      </div>
+      <div id="registerForm" class="auth-form">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" id="regFullName" placeholder="পূর্ণ নাম">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="regEmail" placeholder="ইমেইল অ্যাড্রেস">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="regPassword" placeholder="পাসওয়ার্ড (৬+ অক্ষর)">
+        </div>
+        <button id="registerBtn" class="auth-btn">অ্যাকাউন্ট তৈরি করুন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- মেসেঞ্জার মেইন UI -->
+<div id="messengerApp" class="messenger-app" style="display: none;">
+  
+  <!-- লেফট সাইডবার -->
+  <div class="chat-sidebar" id="chatSidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fab fa-facebook-messenger"></i>
+        <span>সোশ্যাল</span>
+      </div>
+      <button class="new-chat-btn" id="newChatBtn">
+        <i class="fas fa-plus"></i>
+      </button>
+    </div>
+
+    <!-- প্রোফাইল সেকশন -->
+    <div class="profile-section" id="profileSection">
+      <div class="profile-avatar" id="profileAvatarClick">
+        <img id="profileImage" src="" alt="Profile">
+        <span class="online-badge"></span>
+      </div>
+      <div class="profile-details">
+        <h3 id="profileFullName">লোডিং...</h3>
+        <span id="profileUsername" class="editable-username">@username</span>
+      </div>
+      <button id="logoutBtn" class="logout-button">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+
+    <!-- প্রোফাইল এডিট সেকশন -->
+    <div id="profileEditSection" class="profile-edit-section" style="display: none;">
+      <div class="section-header">
+        <h4><i class="fas fa-user-edit"></i> প্রোফাইল এডিট</h4>
+        <button id="closeProfileEdit" class="close-section-btn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="profile-edit-avatar">
+        <img id="editProfileAvatar" src="" alt="">
+        <button id="changeAvatarBtn"><i class="fas fa-camera"></i></button>
+      </div>
+      <div class="profile-edit-field">
+        <label>পূর্ণ নাম</label>
+        <input type="text" id="editFullName" placeholder="আপনার নাম">
+      </div>
+      <div class="profile-edit-field">
+        <label>ইউজারনেম</label>
+        <input type="text" id="editUsername" placeholder="ইউজারনেম">
+        <small>ইউনিক হতে হবে</small>
+      </div>
+      <div class="profile-edit-field">
+        <label>বায়ো</label>
+        <textarea id="editBio" rows="2" placeholder="আপনার পরিচয় লিখুন..."></textarea>
+      </div>
+      <div class="profile-edit-field">
+        <label>কভার ফটো URL</label>
+        <input type="text" id="editCoverPhoto" placeholder="কভার ছবির URL">
+      </div>
+      <div class="profile-edit-field">
+        <label>ইমেইল</label>
+        <input type="email" id="editEmail" disabled>
+      </div>
+      <button id="updateProfileBtn" class="update-profile-btn">প্রোফাইল আপডেট করুন</button>
+    </div>
+
+    <!-- সার্চ সেকশন -->
+    <div class="search-section">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="globalSearchInput" placeholder="ইউজারনেম বা নাম সার্চ করুন...">
+      </div>
+      <div id="suggestedUsers" class="suggested-users"></div>
+    </div>
+
+    <!-- নেভিগেশন ট্যাব -->
+    <div class="navigation-tabs">
+      <button class="nav-tab active" data-nav-tab="chats">
+        <i class="fas fa-comment-dots"></i> চ্যাটস
+      </button>
+      <button class="nav-tab" data-nav-tab="groups">
+        <i class="fas fa-users"></i> গ্রুপ
+      </button>
+      <button class="nav-tab" data-nav-tab="requests">
+        <i class="fas fa-user-plus"></i> রিকোয়েস্ট
+      </button>
+      <button class="nav-tab" data-nav-tab="posts">
+        <i class="fas fa-newspaper"></i> পোস্ট
+      </button>
+    </div>
+
+    <!-- চ্যাট লিস্ট কন্টেইনার -->
+    <div class="chat-lists-container">
+      <div id="privateChatList" class="chat-list"></div>
+      <div id="groupChatList" class="chat-list" style="display: none;"></div>
+      <div id="requestList" class="chat-list" style="display: none;"></div>
+      <div id="postsListPanel" class="chat-list" style="display: none;"></div>
+    </div>
+
+    <!-- গ্রুপ তৈরি সেকশন -->
+    <div id="groupCreateSection" class="group-create-section" style="display: none;">
+      <div class="section-header">
+        <h4><i class="fas fa-users"></i> নতুন গ্রুপ</h4>
+        <button id="closeGroupCreate" class="close-section-btn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="group-input-group">
+        <i class="fas fa-tag"></i>
+        <input type="text" id="groupNameInput" placeholder="গ্রুপের নাম">
+      </div>
+      <div class="group-input-group">
+        <i class="fas fa-info-circle"></i>
+        <input type="text" id="groupDescInput" placeholder="গ্রুপের বিবরণ (ঐচ্ছিক)">
+      </div>
+      <div class="members-section">
+        <label><i class="fas fa-user-friends"></i> সদস্য যোগ করুন:</label>
+        <div class="member-search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="memberSearchInput" placeholder="ইউজারনেম সার্চ করুন...">
+        </div>
+        <div id="memberSearchResults" class="member-search-results"></div>
+        <div id="selectedMembersList" class="selected-members-list"></div>
+      </div>
+      <button id="confirmCreateGroupBtn" class="create-group-btn">গ্রুপ তৈরি করুন</button>
+    </div>
+  </div>
+
+  <!-- পোস্টস প্যানেল (ফিড) -->
+  <div id="postsPanel" class="posts-panel" style="display: none;">
+    <div class="posts-header">
+      <h3><i class="fas fa-newspaper"></i> ফিড</h3>
+      <button id="createPostBtn" class="create-post-btn">
+        <i class="fas fa-plus"></i>
+      </button>
+    </div>
+    <div class="posts-feed" id="postsFeed"></div>
+  </div>
+
+  <!-- চ্যাট উইন্ডো -->
+  <div class="chat-window">
+    <div id="noChatSelectedView" class="no-chat-selected">
+      <div class="no-chat-content">
+        <i class="fab fa-facebook-messenger"></i>
+        <h3>আপনার বার্তা</h3>
+        <p>একটি চ্যাট সিলেক্ট করুন</p>
+      </div>
+    </div>
+
+    <div id="chatHeaderView" class="chat-header" style="display: none;">
+      <button class="mobile-back-btn" id="mobileBackBtn">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div class="chat-header-info">
+        <div class="chat-header-avatar" id="chatHeaderAvatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="chat-header-details">
+          <h3 id="chatHeaderName">-</h3>
+          <span id="chatHeaderStatus">অনলাইন</span>
+        </div>
+      </div>
+      <button class="chat-info-btn" id="chatInfoBtn">
+        <i class="fas fa-info-circle"></i>
+      </button>
+    </div>
+
+    <div id="messagesContainer" class="messages-container"></div>
+
+    <div id="typingIndicator" class="typing-indicator" style="display: none;">
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="typing-text">কেউ টাইপ করছে...</span>
+    </div>
+
+    <div id="messageInputArea" class="message-input-area" style="display: none;">
+      <button class="emoji-btn" id="emojiBtn">
+        <i class="far fa-smile-wink"></i>
+      </button>
+      <div class="message-input-wrapper">
+        <input type="text" id="messageInput" placeholder="বার্তা লিখুন...">
+      </div>
+      <button class="send-message-btn" id="sendMessageBtn">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- রাইট সাইডবার (ইনফো প্যানেল) -->
+  <div id="infoSidebar" class="info-sidebar">
+    <div class="info-header">
+      <h3>প্রোফাইল তথ্য</h3>
+      <button id="closeInfoBtn" class="close-info-btn">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="infoContent" class="info-content"></div>
+  </div>
+</div>
+
+<!-- বটম নেভিগেশন বার -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" data-bottom-tab="chats">
+    <i class="fas fa-comment-dots"></i>
+    <span>চ্যাট</span>
+  </button>
+  <button class="nav-item" data-bottom-tab="posts">
+    <i class="fas fa-newspaper"></i>
+    <span>পোস্ট</span>
+  </button>
+  <button class="nav-item" data-bottom-tab="groups">
+    <i class="fas fa-users"></i>
+    <span>গ্রুপ</span>
+  </button>
+  <button class="nav-item" data-bottom-tab="profile">
+    <i class="fas fa-user"></i>
+    <span>প্রোফাইল</span>
+  </button>
+</div>
+
+<!-- ==================== মডাল (পপআপ) ==================== -->
+
+<!-- পোস্ট তৈরি মডাল -->
+<div id="postModal" class="modal">
+  <div class="modal-content post-modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus-circle"></i> নতুন পোস্ট</h3>
+      <button class="modal-close" id="closePostModalBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="post-user-info">
+        <img id="modalPostUserAvatar" src="" alt="">
+        <span id="modalPostUserName">loading...</span>
+      </div>
+      <textarea id="modalPostContent" rows="4" placeholder="আপনার মনের কথা লিখুন..."></textarea>
+      <div class="post-create-actions">
+        <button id="modalAddImageBtn" class="add-image-btn"><i class="fas fa-image"></i> ছবি যোগ করুন</button>
+        <input type="file" id="modalPostImageInput" accept="image/*" style="display: none;">
+      </div>
+      <div id="modalPostImagePreview" class="post-image-preview" style="display: none;">
+        <img id="modalPreviewImage" src="">
+        <button id="modalRemoveImageBtn"><i class="fas fa-times-circle"></i></button>
+      </div>
+      <button id="modalSubmitPostBtn" class="submit-post-btn">পোস্ট শেয়ার করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- প্রোফাইল ভিউ মডাল -->
+<div id="profileViewModal" class="modal">
+  <div class="modal-content profile-view-modal">
+    <div class="modal-header">
+      <h3>প্রোফাইল</h3>
+      <button class="modal-close" id="closeProfileViewModal">&times;</button>
+    </div>
+    <div class="modal-body" id="profileViewContent"></div>
+  </div>
+</div>
+
+<!-- গ্রুপ তৈরি মডাল (আপডেটেড - সুন্দর ডিজাইন) -->
+<div id="groupModal" class="modal">
+  <div class="modal-content group-modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-users"></i> নতুন গ্রুপ তৈরি করুন</h3>
+      <button class="modal-close" id="closeGroupModalBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="group-avatar-section">
+        <div class="group-avatar-preview">
+          <i class="fas fa-users"></i>
+        </div>
+        <button class="group-avatar-btn" id="groupAvatarBtn">
+          <i class="fas fa-camera"></i> গ্রুপ ছবি
+        </button>
+        <input type="file" id="groupAvatarInput" accept="image/*" style="display: none;">
+      </div>
+      
+      <div class="group-input-field">
+        <i class="fas fa-tag"></i>
+        <input type="text" id="modalGroupName" placeholder="গ্রুপের নাম (যেমন: টেক টক)">
+      </div>
+      
+      <div class="group-input-field">
+        <i class="fas fa-info-circle"></i>
+        <input type="text" id="modalGroupDesc" placeholder="গ্রুপের বিবরণ (ঐচ্ছিক)">
+      </div>
+      
+      <div class="members-section">
+        <label><i class="fas fa-user-friends"></i> সদস্য যোগ করুন</label>
+        <div class="member-search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="modalMemberSearch" placeholder="ইউজারনেম বা নাম সার্চ করুন...">
+        </div>
+        <div id="modalMemberResults" class="member-search-results"></div>
+        <div id="modalSelectedMembers" class="selected-members-list"></div>
+      </div>
+      
+      <div class="group-privacy">
+        <label><i class="fas fa-lock"></i> প্রাইভেসি</label>
+        <select id="modalGroupPrivacy" class="privacy-select">
+          <option value="public">📢 পাবলিক (সবাই দেখতে পারবে)</option>
+          <option value="private">🔒 প্রাইভেট (শুধু সদস্যরা)</option>
+        </select>
+      </div>
+      
+      <button id="modalCreateGroupBtn" class="create-group-btn">
+        <i class="fas fa-check-circle"></i> গ্রুপ তৈরি করুন
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- প্রোফাইল ভিউ মডাল (আপডেটেড) -->
+<div id="profileViewModal" class="modal">
+  <div class="modal-content profile-view-modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-circle"></i> প্রোফাইল</h3>
+      <button class="modal-close" id="closeProfileViewModal">&times;</button>
+    </div>
+    <div class="modal-body" id="profileViewContent"></div>
+  </div>
+</div>
+
+<!-- পোস্ট ভিউ মডাল -->
+<div id="postViewModal" class="modal">
+  <div class="modal-content post-view-modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-newspaper"></i> পোস্ট</h3>
+      <button class="modal-close" id="closePostViewModalBtn">&times;</button>
+    </div>
+    <div class="modal-body" id="postViewContent"></div>
+  </div>
+</div>
+<!-- পোস্ট ভিউ মডাল -->
+<div id="postViewModal" class="modal">
+  <div class="modal-content post-view-modal">
+    <div class="modal-header">
+      <h3>পোস্ট</h3>
+      <button class="modal-close" id="closePostViewModalBtn">&times;</button>
+    </div>
+    <div class="modal-body" id="postViewContent"></div>
+  </div>
+</div>
+
+<!-- কমেন্ট মডাল -->
+<div id="commentModal" class="modal">
+  <div class="modal-content comment-modal">
+    <div class="modal-header">
+      <h3>কমেন্ট করুন</h3>
+      <button class="modal-close" id="closeCommentModalBtn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="commentList" class="comment-list"></div>
+      <div class="comment-input-area">
+        <textarea id="commentText" rows="2" placeholder="আপনার মন্তব্য লিখুন..."></textarea>
+        <button id="submitCommentBtn" class="submit-comment-btn">পোস্ট</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- মেসেজ অপশন মেনু -->
+<div id="messageOptionsMenu" class="message-options-menu" style="display: none;">
+  <div class="menu-content">
+    <button id="forwardMsgBtn"><i class="fas fa-share"></i> ফরওয়ার্ড</button>
+    <button id="editMsgBtn"><i class="fas fa-edit"></i> এডিট</button>
+    <button id="deleteForMeBtn"><i class="fas fa-trash"></i> আমার জন্য ডিলিট</button>
+    <button id="deleteForEveryoneBtn"><i class="fas fa-trash-alt"></i> সবার জন্য ডিলিট</button>
+  </div>
+</div>
+
+<!-- এডিট মেসেজ প্যানেল -->
+<div id="editMessagePanel" class="edit-message-panel" style="display: none;">
+  <div class="panel-header">
+    <h4>মেসেজ এডিট করুন</h4>
+    <button id="closeEditPanel"><i class="fas fa-times"></i></button>
+  </div>
+  <textarea id="editMessageText" rows="3" placeholder="বার্তা লিখুন..."></textarea>
+  <button id="saveEditBtn">সংরক্ষণ করুন</button>
+</div>
+
+<!-- ফরওয়ার্ড চ্যাট প্যানেল -->
+<div id="forwardChatPanel" class="forward-chat-panel" style="display: none;">
+  <div class="panel-header">
+    <h4>ফরওয়ার্ড করুন</h4>
+    <button id="closeForwardPanel"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="search-user-container">
+    <i class="fas fa-search"></i>
+    <input type="text" id="forwardSearchInput" placeholder="চ্যাট সার্চ করুন...">
+  </div>
+  <div id="forwardChatList" class="forward-chat-list"></div>
+</div>
+
+<!-- রিয়্যাকশন পিকার -->
+<div id="reactionPicker" class="reaction-picker" style="display: none;">
+  <div class="reaction-header">
+    <h4>রিয়্যাকশন দিন</h4>
+    <button id="closeReactionPicker"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="reaction-list">
+    <span data-reaction="❤️">❤️</span>
+    <span data-reaction="👍">👍</span>
+    <span data-reaction="😂">😂</span>
+    <span data-reaction="😮">😮</span>
+    <span data-reaction="😢">😢</span>
+    <span data-reaction="🎉">🎉</span>
+    <span data-reaction="🔥">🔥</span>
+    <span data-reaction="🥰">🥰</span>
+  </div>
+</div>
+
+<!-- টোস্ট নোটিফিকেশন -->
+<div id="toastNotification" class="toast-notification">
+  <i class="fas fa-check-circle"></i>
+  <span></span>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="firebase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
